@@ -32,3 +32,42 @@ class RegisterResponse(BaseModel):
     email: EmailStr
     status: str
     message: str
+
+
+class LoginStartRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_login_email(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
+
+
+class LoginStartResponse(BaseModel):
+    message: str
+    otp_expires_in_seconds: int
+
+
+class LoginVerifyRequest(BaseModel):
+    email: EmailStr
+    otp_code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_verify_email(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
+
+
+class LoginVerifyResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user_id: UUID
+    customer_id: UUID
+    email: EmailStr
+    role: str
+    status: str
