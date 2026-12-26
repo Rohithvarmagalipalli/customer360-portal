@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from app.database import get_db
 from app.email_service import send_otp_email
 from app.schemas import (
+    CurrentUserResponse,
     LoginStartRequest,
     LoginStartResponse,
     LoginVerifyRequest,
@@ -475,3 +476,52 @@ def verify_login(
         role=user["role"],
         status="ACTIVE",
     )
+
+
+
+@router.get("/me", response_model=CurrentUserResponse)
+def current_user(
+    authorization: str | None = Header(default=None),
+    db: Session = Depends(get_db),
+) -> CurrentUserResponse:
+    """Return the logged-in user for the frontend dashboard."""
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing bearer token.",
+        )
+
+    token = authorization.split(" ", 1)[1].strip()
+    user = db.execute(
+        text(
+            """
+            SELECT
+                u.user_id,
+                u.customer_id,
+                c.company_name,
+                u.first_name,
+                u.last_name,
+                u.display_name,
+                u.email,
+                u.phone,
+                u.role,
+                u.status
+            FROM sessions s
+            JOIN portal_users u ON u.user_id = s.user_id
+            JOIN customers c ON c.customer_id = u.customer_id
+            WHERE s.refresh_token_hash = :token_hash
+              AND s.revoked_at IS NULL
+              AND s.expires_at > now()
+            LIMIT 1
+            """
+        ),
+        {"token_hash": hash_session_token(token)},
+    ).mappings().first()
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired session.",
+        )
+
+    return CurrentUserResponse(**dict(user))

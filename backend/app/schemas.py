@@ -71,3 +71,16 @@ class LoginVerifyResponse(BaseModel):
     email: EmailStr
     role: str
     status: str
+
+
+class CurrentUserResponse(BaseModel):
+    user_id: UUID
+    customer_id: UUID
+    company_name: str
+    first_name: str
+    last_name: str
+    display_name: str | None
+    email: EmailStr
+    phone: str | None
+    role: str
+    status: str
