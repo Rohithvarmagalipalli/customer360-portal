@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
@@ -84,3 +85,44 @@ class CurrentUserResponse(BaseModel):
     phone: str | None
     role: str
     status: str
+
+
+class ProviderResponse(BaseModel):
+    provider_id: UUID
+    full_name: str
+    specialty: str
+    clinic_name: str
+    city: str
+    state: str
+    rating: float
+    accepting_new_patients: bool
+
+
+class AvailabilityResponse(BaseModel):
+    availability_id: UUID
+    provider_id: UUID
+    starts_at: datetime
+    ends_at: datetime
+    status: str
+
+
+class AppointmentBookRequest(BaseModel):
+    availability_id: UUID
+    visit_type: str = Field(default="IN_PERSON", pattern=r"^(IN_PERSON|VIDEO|PHONE)$")
+    reason_category: str = Field(default="GENERAL", min_length=1, max_length=80)
+
+
+class AppointmentResponse(BaseModel):
+    appointment_id: UUID
+    provider_id: UUID
+    provider_name: str
+    specialty: str
+    clinic_name: str
+    city: str
+    state: str
+    starts_at: datetime
+    ends_at: datetime
+    visit_type: str
+    reason_category: str
+    status: str
+    confirmation_email_sent_at: datetime | None

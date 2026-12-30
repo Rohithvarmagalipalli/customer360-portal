@@ -129,6 +129,27 @@ def register_customer(
         db.execute(
             text(
                 """
+                INSERT INTO patients (
+                    user_id, customer_id, first_name, last_name, phone, email, status
+                ) VALUES (
+                    :user_id, :customer_id, :first_name, :last_name, :phone, :email, 'PENDING'
+                )
+                ON CONFLICT (user_id) DO NOTHING
+                """
+            ),
+            {
+                "user_id": user_id,
+                "customer_id": customer_id,
+                "first_name": payload.first_name,
+                "last_name": payload.last_name,
+                "phone": payload.phone,
+                "email": payload.email,
+            },
+        )
+
+        db.execute(
+            text(
+                """
                 INSERT INTO audit_logs (
                     actor_user_id,
                     customer_id,
@@ -170,7 +191,7 @@ def register_customer(
         user_id=user_id,
         email=payload.email,
         status="PENDING_VERIFICATION",
-        message="Account created. Email OTP verification will be added in Week 3.",
+        message="Patient account created. Login with password and email OTP to activate it.",
     )
 
 

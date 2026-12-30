@@ -3,10 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import check_database_connection
 from app.routes.auth import router as auth_router
+from app.routes.care import router as care_router
 
 app = FastAPI(
-    title="Customer360 Portal API",
-    description="Backend API for customer registration, OTP login, profile updates, Salesforce sync, ETL, and Agentforce integration.",
+    title="Care360 Portal API",
+    description="Backend API for patient registration, OTP login, appointments, insurance, billing, Salesforce sync, ETL, and Agentforce integration.",
     version="0.1.0",
 )
 
@@ -22,11 +23,12 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(care_router)
 
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
-    return {"status": "ok", "service": "customer360-portal-api"}
+    return {"status": "ok", "service": "care360-portal-api"}
 
 
 @app.get("/health/db")
