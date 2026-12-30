@@ -7,7 +7,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("demo.patient@example.com");
+  const [email, setEmail] = useState("demo.user@example.com");
   const [password, setPassword] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -51,7 +51,7 @@ export default function LoginPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail ?? "OTP verification failed.");
       localStorage.setItem("customer360_access_token", data.access_token);
-      router.push("/dashboard");
+      router.push("/appointments");
     } catch (err) {
       setError(err instanceof Error ? err.message : "OTP verification failed.");
     } finally {

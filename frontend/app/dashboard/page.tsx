@@ -58,7 +58,8 @@ export default function DashboardPage() {
             <div className="tile"><strong>Status</strong>{user.status}</div>
           </div>
           <div className="actions">
-            <button className="button secondary" onClick={logout}>Logout</button>
+            <Link className="button" href="/appointments">Find doctors & my appointments</Link>
+            <button className="button secondary dark-secondary" onClick={logout}>Logout</button>
           </div>
         </>
       )}
